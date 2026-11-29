@@ -6,25 +6,7 @@ from vnd import variable_neighborhood_descent
 
 
 """def shake(solution, instance, k):
-    # Removes k random subsets and repairs cover
-    sol = set(solution)
-    if not sol:
-        return sol
-
-    for drop_sub in random.sample(list(sol), min(k, len(sol))):
-        sol.remove(drop_sub)
-
-        # If the solution is feasible after drop_sub has been removed we can continue to drop,
-        # otherwise we repair it with the remove_and_repair function
-        if not is_feasible(sol, instance):
-            sol.add(drop_sub)
-            sol = set(remove_and_repair_move(sol, drop_sub, instance))
-        
-
-    return set(remove_redundant(list(sol), instance))
-"""
-def shake(solution, instance, k):
-    """Tar bort upp till k slumpmässiga subsets och reparerar lösningen."""
+    Tar bort upp till k slumpmässiga subsets och reparerar lösningen.
     sol = set(solution)
     if not sol:
         return sol
@@ -34,10 +16,32 @@ def shake(solution, instance, k):
         sol.discard(drop_sub)
 
     repaired = repair_uncovered(sol, instance)
+    return set(remove_redundant(repaired, instance))"""
+    
+
+def shake(solution, instance, k):
+    """Tar bort k slumpmässiga subsets, lägger till upp till k nya, reparerar och rensar redundans."""
+    sol = set(solution)
+    if not sol:
+        return sol
+
+    # 1. Ta bort upp till k befintliga subsets
+    num_drop = min(k, len(sol))
+    for drop_sub in random.sample(list(sol), num_drop):
+        sol.discard(drop_sub)
+
+    # 2. Lägg till upp till k slumpmässiga nya subsets för att bryta mönstret
+    available = [j for j in range(instance.n) if j not in sol]
+    if available:
+        num_add = min(k, len(available))
+        sol.update(random.sample(available, num_add))
+
+    # 3. Reparera eventuell otäckt yta och rensa redundans
+    repaired = repair_uncovered(sol, instance)
     return set(remove_redundant(repaired, instance))
 
 
-def variable_neighborhood_search(instance, initial_solution, k_max: int = 5,max_iters: int = 15):
+def variable_neighborhood_search(instance, initial_solution, k_max: int = 6,max_iters: int = 20):
 
     # Simple VNS with VND as local search 
     current = set(variable_neighborhood_descent(instance, initial_solution))

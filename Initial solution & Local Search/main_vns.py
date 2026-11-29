@@ -29,7 +29,7 @@ def main():
         assert is_feasible(vnd_sol, inst)
 
         t0 = time.perf_counter()
-        vns_sol = variable_neighborhood_search(inst, init_sol, k_max=5, max_iters=10)
+        vns_sol = variable_neighborhood_search(inst, init_sol, k_max=6, max_iters=20)
         t_vns = time.perf_counter() - t0
         assert is_feasible(vns_sol, inst)
 
