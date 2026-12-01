@@ -9,7 +9,7 @@ def drop_move(solution, instance):
     return remove_redundant(solution, instance)
 
 
-def add_then_drop_move(solution, add_index, instance):
+def add_move(solution, add_index, instance):
     # Adds an uncovered subset (add_index) and removes unnecessary earlier selected subsets
     candidate = set(solution)
     candidate.add(add_index)

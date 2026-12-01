@@ -1,10 +1,5 @@
 from main_1st_sol import total_cost
-from local_search import (
-    local_search_swap_1_1,
-    local_search_add_then_drop,
-    local_search_remove_and_repair,
-    local_search_swap_2_1,
-)
+from local_search import *
 
 
 def variable_neighborhood_descent(instance, initial_solution, neighborhoods=None):
@@ -17,7 +12,7 @@ def variable_neighborhood_descent(instance, initial_solution, neighborhoods=None
         neighborhoods = [
             local_search_swap_1_1,
             local_search_remove_and_repair,
-            local_search_add_then_drop,
+            local_search_add,
             local_search_swap_2_1,
         ]
 

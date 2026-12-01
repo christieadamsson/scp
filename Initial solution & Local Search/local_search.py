@@ -5,7 +5,7 @@ from moves import *
 import random 
 
 
-def local_search_add_then_drop(instance, initial_solution):
+def local_search_add(instance, initial_solution):
     # Tests to add a not already selected subset and then remvoes redundant (First improvement) 
     current = set(initial_solution)
     current_cost = total_cost(current, instance)
@@ -21,7 +21,7 @@ def local_search_add_then_drop(instance, initial_solution):
         for subset_index in indices:
             if subset_index in current:
                 continue
-            test_sol = add_then_drop_move(current, subset_index, instance)
+            test_sol = add_move(current, subset_index, instance)
             test_cost = total_cost(test_sol, instance)
 
             if test_cost < current_cost:
