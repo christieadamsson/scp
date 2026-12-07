@@ -91,25 +91,6 @@ def count_coverage(selected: set[int], instance: Instance) -> list[int]:
     return coverage
 
 # REDUNDANCY REMOVAL
-def remove_redundant_greedy(solution: set[int], instance: Instance) -> set[int]:
-    # Old method (kept for comparison and used as the starting point of the exact method):
-    # goes through the chosen subsets from most expensive to least and removes a subset
-    # if all its elements are covered at least twice.
-
-    selected = set(solution)
-    coverage = count_coverage(selected, instance)
-
-    expensive_first = sorted(selected, key=lambda j: instance.cost[j], reverse=True)
-
-    for j in expensive_first:
-        if all(coverage[elem] >= 2 for elem in instance.covers[j]):
-            selected.remove(j)
-            for elem in instance.covers[j]:
-                coverage[elem] -= 1
-
-    return selected
-
-
 def remove_redundant(solution: set[int], instance: Instance, time_limit: float = 0.005) -> set[int]:
     # Exact redundancy removal: removes the combination of redundant subsets with the
     # highest total cost, so the remaining solution is as cheap as possible.
@@ -119,9 +100,9 @@ def remove_redundant(solution: set[int], instance: Instance, time_limit: float =
     # 2. An element only matters if it is covered by redundant subsets alone; otherwise a
     #    subset that always stays covers it. Redundant subsets that share such elements are
     #    put in the same group; groups do not affect each other, so each is solved separately.
-    # 3. Each group starts from the result of the old method and is then improved by an
-    #    exact search (branch and bound). The time limit is only a safety net: if it is
-    #    reached, the best combination found so far is used (never worse than the old method).
+    # 3. Each group starts from the result of the old rule (most expensive first) and is then
+    #    improved by an exact search (branch and bound). The time limit is only a safety net: if
+    #    it is reached, the best combination found so far is used (never worse than the old rule).
 
     selected = set(solution)
     coverage = count_coverage(selected, instance)

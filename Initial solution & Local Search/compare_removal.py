@@ -16,8 +16,27 @@ from feasibility import is_feasible
 from scp_reader import read_instance
 from vnd import variable_neighborhood_descent
 
+
+def remove_redundant_greedy(solution, instance):
+    # Old method, used only in this comparison: goes through the chosen subsets from most
+    # expensive to least and removes a subset if all its elements are covered at least twice.
+
+    selected = set(solution)
+    coverage = initial_sol.count_coverage(selected, instance)
+
+    expensive_first = sorted(selected, key=lambda j: instance.cost[j], reverse=True)
+
+    for j in expensive_first:
+        if all(coverage[elem] >= 2 for elem in instance.covers[j]):
+            selected.remove(j)
+            for elem in instance.covers[j]:
+                coverage[elem] -= 1
+
+    return selected
+
+
 VERSIONS = {
-    "old": initial_sol.remove_redundant_greedy,
+    "old": remove_redundant_greedy,
     "exact": initial_sol.remove_redundant,
 }
 SEEDS = [1, 2, 3]
