@@ -5,36 +5,42 @@ from vns import *
 from scp_reader import *
 
 
-def get_ranked_candidates(selected: set[int], uncovered: set[int], instance: Instance) -> list[int]:
-    # Returns candidates sorted by the dispatch rule
+def get_scored_candidates(selected, uncovered, instance):
     scored = []
-    for j in range(instance.n):
-        if j in selected:
+    for subset_idx in range(instance.n):
+        if subset_idx in selected:
             continue
 
-        new_covered = sum(1 for elem in instance.covers[j] if elem in uncovered)
+        new_covered = sum(1 for elem in instance.covers[subset_idx] if elem in uncovered)
         if new_covered > 0:
-            ratio = instance.cost[j] / new_covered
-            tie_val = tie_breaking_rule(j, uncovered, instance)
-            scored.append((ratio, tie_val, j))
+            cost_per_new_elem = instance.cost[subset_idx] / new_covered
+            uniqueness_tie = tie_breaking_rule(subset_idx, uncovered, instance)
+            scored.append((cost_per_new_elem, uniqueness_tie, subset_idx))
 
     if not scored:
         raise ValueError("Couldn't find a subset that covers rest of all subsets.")
 
-    scored.sort(key=lambda item: (item[0], item[1], item[2]))
-    return [item[2] for item in scored]
+    scored.sort(key=lambda cand: (cand[0], cand[1], cand[2]))
+    return [(subset_idx, cost_per_new_elem) for cost_per_new_elem, _, subset_idx in scored]
 
 
-def grasp_construction(instance: Instance, rcl_size: int = 3, rng: random.Random | None = None) -> set[int]:
+def grasp_construction(instance, alpha = 0.25, rng: random.Random | None = None):
+    # Minimeringsfall: lägre score(j) = bättre.
+    # RCL består av kandidater där score(j) <= s_min + alpha * (s_max - s_min).
+    if not (0.0 <= alpha <= 1.0):
+        raise ValueError("alpha måste ligga mellan 0.0 och 1.0.")
 
-    # Builds a solution by randomly choose between top rcl candidates. 
     rng = rng or random
-    selected: set[int] = set()
-    uncovered: set[int] = set(range(instance.m))
+    selected = set()
+    uncovered = set(range(instance.m))
 
     while uncovered:
-        ranked = get_ranked_candidates(selected, uncovered, instance)
-        rcl = ranked[: min(rcl_size, len(ranked))]
+        candidates = get_scored_candidates(selected, uncovered, instance)
+        s_min = candidates[0][1]
+        s_max = candidates[-1][1]
+        limit = s_min + alpha * (s_max - s_min)
+
+        rcl = [j for j, score in candidates if score <= limit]
         chosen = rng.choice(rcl)
 
         selected.add(chosen)
@@ -43,46 +49,34 @@ def grasp_construction(instance: Instance, rcl_size: int = 3, rng: random.Random
 
     return set(remove_redundant(selected, instance))
 
-
-def multi_start_grasp_vnd(instance: Instance, n_starts: int = 3, rcl_size: int = 3,seed: int = 42):
-
-    # runs n_start GRASP construction followed by VND and keeps the best solution 
+#Not needed but can be used to compare alpha with lower run time. 
+"""
+def multi_start_grasp_vnd(instance, n_starts, alpha: float = 0.25, seed: int = 42):
     rng = random.Random(seed)
-    best_sol: set[int] | None = None
+    best_sol = set()
     best_cost = float("inf")
 
-    for _ in range(n_starts):
-        init_sol = grasp_construction(instance, rcl_size=rcl_size, rng=rng)
+    for i in range(n_starts):
+        init_sol = grasp_construction(instance, alpha=alpha, rng=rng)
         improved = set(variable_neighborhood_descent(instance, init_sol))
         cost = total_cost(improved, instance)
 
         if cost < best_cost:
             best_sol, best_cost = improved, cost
 
-    return best_sol
+    return best_sol"""
 
 
-
-
-def multi_start_grasp_vns(
-    instance,
-    n_starts: int = 3,
-    rcl_size: int = 3,
-    vns_k_max: int = 4,
-    vns_max_iters: int = 5,
-    seed: int = 42,
-):
-    """Bygger GRASP-startlösningar och kör VNS på varje start."""
+def multi_start_grasp_vns(instance, n_starts: int = 3, alpha: float = 0.25, vns_k_max: int = 5, vns_max_iters: int = 6, seed: int = 42):
     rng = random.Random(seed)
-    best_sol = None
+    best_sol = set()
     best_cost = float("inf")
 
-    for start_idx in range(n_starts):
-        init_sol = grasp_construction(instance, rcl_size=rcl_size, rng=rng)
+    for start_index in range(n_starts):
+        init_sol = grasp_construction(instance, alpha=alpha, rng=rng)
         init_cost = total_cost(init_sol, instance)
 
-        improved = set(
-            variable_neighborhood_search(
+        improved = set(variable_neighborhood_search(
                 instance,
                 init_sol,
                 k_max=vns_k_max,
@@ -92,8 +86,8 @@ def multi_start_grasp_vns(
         cost = total_cost(improved, instance)
 
         print(
-            f"  Start {start_idx + 1}/{n_starts}: "
-            f"GRASP init={init_cost} -> VNS={cost}"
+            f"  Start {start_index + 1}/{n_starts}: "
+            f"GRASP start={init_cost} -> after VNS={cost}"
         )
 
         if cost < best_cost:

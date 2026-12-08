@@ -25,7 +25,7 @@ def local_search_add(instance, initial_solution):
             test_cost = total_cost(test_sol, instance)
 
             if test_cost < current_cost:
-                print(f"Förbättring1: {current_cost} -> {test_cost}")
+#                print(f"Förbättring1: {current_cost} -> {test_cost}")
                 current = test_sol
                 current_cost = test_cost
                 keep_searching = True
@@ -71,7 +71,7 @@ def local_search_swap_1_1(instance, initial_solution):
                 test_cost = total_cost(test_sol, instance)
 
                 if test_cost < current_cost:
-                    print(f"Förbättring2: {current_cost} -> {test_cost}")
+ #                   print(f"Förbättring2: {current_cost} -> {test_cost}")
                     current = test_sol
                     current_cost = test_cost
                     keep_searching = True
@@ -125,7 +125,7 @@ def local_search_swap_2_1(instance, initial_solution):
                 test_cost = total_cost(test_sol, instance)
 
                 if test_cost < current_cost:
-                    print(f"Förbättring3: {current_cost} -> {test_cost}")
+#                    print(f"Förbättring3: {current_cost} -> {test_cost}")
                     current = test_sol
                     current_cost = test_cost
                     keep_searching = True
@@ -161,7 +161,7 @@ def local_search_remove_and_repair(instance, initial_solution):
             test_cost = total_cost(test_sol, instance)
 
             if test_cost < current_cost:
-                print(f"Förbättring4: {current_cost} -> {test_cost}")
+#                print(f"Förbättring4: {current_cost} -> {test_cost}")
                 current = test_sol
                 current_cost = test_cost
                 keep_searching = True
