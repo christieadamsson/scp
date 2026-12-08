@@ -1,5 +1,6 @@
 from __future__ import annotations
 import time
+from collections import Counter
 from scp_reader import Instance, read_instance
 
 # DO NOT REMOVE
@@ -91,129 +92,89 @@ def count_coverage(selected: set[int], instance: Instance) -> list[int]:
     return coverage
 
 # REDUNDANCY REMOVAL
-def remove_redundant(solution: set[int], instance: Instance, time_limit: float = 0.005) -> set[int]:
-    # Exact redundancy removal: removes the combination of redundant subsets with the
-    # highest total cost, so the remaining solution is as cheap as possible.
-    #
-    # 1. Only subsets that are redundant at the start can ever be removed
-    #    (removing subsets never increases coverage).
-    # 2. An element only matters if it is covered by redundant subsets alone; otherwise a
-    #    subset that always stays covers it. Redundant subsets that share such elements are
-    #    put in the same group; groups do not affect each other, so each is solved separately.
-    # 3. Each group starts from the result of the old rule (most expensive first) and is then
-    #    improved by an exact search (branch and bound). The time limit is only a safety net: if
-    #    it is reached, the best combination found so far is used (never worse than the old rule).
-
+def remove_redundant_greedy(solution: set[int], instance: Instance) -> set[int]:
+    # Old method: from the most expensive subset to the cheapest, remove a subset
+    # if all its elements are still covered at least twice.
     selected = set(solution)
     coverage = count_coverage(selected, instance)
 
-    redundant = [j for j in selected
-                 if all(coverage[elem] >= 2 for elem in instance.covers[j])]
-    if not redundant:
-        return selected
-
-    # How many redundant subsets cover each element
-    red_count: dict[int, int] = {}
-    for j in redundant:
-        for elem in instance.covers[j]:
-            red_count[elem] = red_count.get(elem, 0) + 1
-
-    # "Critical" elements: covered only by redundant subsets (no subset that stays covers them)
-    critical = {elem for elem, cnt in red_count.items() if coverage[elem] == cnt}
-
-    # Build the groups: redundant subsets linked through critical elements
-    parent = {j: j for j in redundant}
-
-    def find(j):
-        while parent[j] != j:
-            parent[j] = parent[parent[j]]
-            j = parent[j]
-        return j
-
-    first_subset_of: dict[int, int] = {}
-    for j in redundant:
-        for elem in instance.covers[j]:
-            if elem in critical:
-                if elem in first_subset_of:
-                    parent[find(j)] = find(first_subset_of[elem])
-                else:
-                    first_subset_of[elem] = j
-
-    groups: dict[int, list[int]] = {}
-    for j in redundant:
-        groups.setdefault(find(j), []).append(j)
-
-    deadline = time.perf_counter() + time_limit
-    to_remove: list[int] = []
-
-    for group in groups.values():
-        # A group with a single subset shares no critical element with any other
-        # redundant subset, so it can always be removed
-        if len(group) == 1:
-            to_remove.append(group[0])
-            continue
-
-        # Critical elements of each subset in the group
-        crit_elems = {j: [e for e in instance.covers[j] if e in critical] for j in group}
-
-        # Local coverage of the critical elements of this group
-        cov = {e: coverage[e] for j in group for e in crit_elems[j]}
-        order = sorted(group, key=lambda j: instance.cost[j], reverse=True)
-
-        # Starting point: old method (most expensive first) inside the group
-        best_removed = []
-        tmp = dict(cov)
-        for j in order:
-            if all(tmp[e] >= 2 for e in crit_elems[j]):
-                best_removed.append(j)
-                for e in crit_elems[j]:
-                    tmp[e] -= 1
-        best_saving = sum(instance.cost[j] for j in best_removed)
-
-        # Exact search (branch and bound) with an explicit stack instead of recursion,
-        # so very large groups cannot exceed Python's recursion limit.
-        # Each stack entry: (position i, saving so far, cost still undecided, step)
-        removed: list[int] = []
-        stack = [(0, 0, sum(instance.cost[j] for j in order), "enter")]
-        nodes = 0
-
-        while stack:
-            i, saving, remaining, step = stack.pop()
-            j = order[i] if i < len(order) else None
-
-            if step == "undo":          # take back "remove j" before trying "keep j"
-                for e in crit_elems[j]:
-                    cov[e] += 1
-                removed.pop()
-                continue
-            if step == "keep":          # option 2: keep j
-                stack.append((i + 1, saving, remaining - instance.cost[j], "enter"))
-                continue
-
-            nodes += 1
-            if nodes % 1000 == 0 and time.perf_counter() > deadline:
-                break               # safety net: keep the best combination found so far
-
-            # Even removing everything that is left cannot beat the best found: stop here
-            if saving + remaining <= best_saving:
-                continue
-            if i == len(order):
-                best_saving = saving
-                best_removed = list(removed)
-                continue
-
-            stack.append((i, saving, remaining, "keep"))
-            # Option 1: remove j (only if its critical elements stay covered)
-            if all(cov[e] >= 2 for e in crit_elems[j]):
-                for e in crit_elems[j]:
-                    cov[e] -= 1
-                removed.append(j)
-                stack.append((i, saving, remaining, "undo"))
-                stack.append((i + 1, saving + instance.cost[j], remaining - instance.cost[j], "enter"))
-
-        to_remove.extend(best_removed)
-
-    for j in to_remove:
-        selected.remove(j)
+    for j in sorted(selected, key=lambda j: instance.cost[j], reverse=True):
+        if all(coverage[elem] >= 2 for elem in instance.covers[j]):
+            selected.remove(j)
+            for elem in instance.covers[j]:
+                coverage[elem] -= 1
 
     return selected
+
+
+def find_groups(order: list[int], crit: dict[int, set[int]]) -> list[list[int]]:
+    # Subsets that share a critical element (directly or through other subsets) form one group.
+    # Each group is grown like a flood fill and keeps the order of `order`.
+    groups, done = [], set()
+    for first in order:
+        if first in done:
+            continue
+        group, todo = {first}, [first]
+        while todo:
+            j = todo.pop()
+            for k in order:
+                if k not in group and crit[j] & crit[k]:
+                    group.add(k)
+                    todo.append(k)
+        done |= group
+        groups.append([j for j in order if j in group])
+    return groups
+
+
+def best_removal(group, crit, coverage, instance, start, deadline) -> list[int]:
+    # Branch and bound in one group: for each subset (most expensive first) try "remove" and
+    # "keep", and skip a branch when it cannot save more than the best removal found so far.
+    best, best_saving = list(start), sum(instance.cost[j] for j in start)
+    nodes, stop = 0, False
+
+    def search(i, saving, remaining, removed):
+        # i: next subset to decide; remaining: cost of the subsets not decided yet
+        nonlocal best, best_saving, nodes, stop
+        nodes += 1
+        if nodes % 1000 == 0 and time.perf_counter() > deadline:
+            stop = True  # safety net: keep the best removal found so far
+        if stop or saving + remaining <= best_saving:
+            return
+        if i == len(group):
+            best, best_saving = list(removed), saving
+            return
+        j = group[i]
+        if all(coverage[e] >= 2 for e in crit[j]):  # option 1: remove j
+            for e in crit[j]:
+                coverage[e] -= 1
+            search(i + 1, saving + instance.cost[j], remaining - instance.cost[j], removed + [j])
+            for e in crit[j]:
+                coverage[e] += 1
+        search(i + 1, saving, remaining - instance.cost[j], removed)  # option 2: keep j
+
+    search(0, 0, sum(instance.cost[j] for j in group), [])
+    return best
+
+
+def remove_redundant(solution: set[int], instance: Instance, time_limit: float = 0.005) -> set[int]:
+    # Exact redundancy removal: removes the combination of redundant subsets that saves the most.
+    # 1. Start from the old method.  2. Split the redundant subsets into independent groups.
+    # 3. Improve each group with branch and bound (never worse than the old method).
+    selected = set(solution)
+    coverage = count_coverage(selected, instance)
+    old_removed = selected - remove_redundant_greedy(selected, instance)
+
+    order = sorted((j for j in selected if all(coverage[e] >= 2 for e in instance.covers[j])),
+                   key=lambda j: instance.cost[j], reverse=True)
+
+    # Critical elements: covered only by redundant subsets, so only they can become uncovered
+    covered_by_redundant = Counter(e for j in order for e in instance.covers[j])
+    crit = {j: {e for e in instance.covers[j] if coverage[e] == covered_by_redundant[e]} for j in order}
+
+    deadline = time.perf_counter() + time_limit
+    to_remove = []
+    for group in find_groups(order, crit):
+        start = [j for j in group if j in old_removed]
+        to_remove += best_removal(group, crit, coverage, instance, start, deadline)
+
+    return selected - set(to_remove)
