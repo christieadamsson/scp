@@ -54,6 +54,25 @@ def swap_2_1_move(solution, out1_index, out2_index, in_index, instance):
     candidate.add(in_index)
     return remove_redundant(candidate, instance)
 
+def swap_1_2_move(solution, out_index, in1_index, in2_index, instance):
+    # Swaps a selected index (out_index) to two not already selected subsets (in1_index & in2_index).
+    # Returns the new clean solution if it is still feasible, otherwise None
+    remaining = set(solution) - {out_index}
+
+    covered = set()
+    for j in remaining:
+        covered.update(instance.covers[j])
+    covered.update(instance.covers[in1_index])
+    covered.update(instance.covers[in2_index])
+
+    if len(covered) < instance.m:
+        return None
+
+    candidate = set(remaining)
+    candidate.add(in1_index)
+    candidate.add(in2_index)
+    return remove_redundant(candidate, instance)
+
 
 def repair_uncovered(solution, instance):
     # Adds un uncovered subsets until all elements 0...m-1 is covered again
