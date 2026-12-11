@@ -35,6 +35,7 @@ def main():
         ("Add then drop", local_search_add),
         ("Swap 1-1", local_search_swap_1_1),
         ("Swap 2-1", local_search_swap_2_1),
+        ("Swap 1-2", local_search_swap_1_2),
         ("Remove & repair", local_search_remove_and_repair),
     ]
 
