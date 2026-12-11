@@ -136,6 +136,54 @@ def local_search_swap_2_1(instance, initial_solution):
 
     return current
 
+def local_search_swap_1_2(instance, initial_solution):
+    # Replaces one selected subset with two unselected subsets
+    # Random neighborhood exploration - First Improvement
+
+    current = set(initial_solution)
+    current_cost = total_cost(current, instance)
+
+    keep_searching = True
+    while keep_searching:
+        keep_searching = False
+
+        # Randomize selected subsets (OUT)
+        picked_subsets = list(current)
+        random.shuffle(picked_subsets)
+
+        # Randomize unselected candidates (IN)
+        available_subsets = [
+            i for i in range(instance.n) if i not in current
+        ]
+        random.shuffle(available_subsets)
+
+        for out_sub in picked_subsets:
+            for in1, in2 in combinations(available_subsets, 2):
+                if (
+                    instance.cost[in1] + instance.cost[in2]
+                    >= instance.cost[out_sub]
+                ):
+                    continue
+
+                test_sol = swap_1_2_move(
+                    current, out_sub, in1, in2, instance
+                )
+
+                if test_sol is None:
+                    continue
+
+                test_cost = total_cost(test_sol, instance)
+
+                if test_cost < current_cost:
+                    current = test_sol
+                    current_cost = test_cost
+                    keep_searching = True
+                    break
+
+            if keep_searching:
+                break
+
+    return current
 
 
 def local_search_remove_and_repair(instance, initial_solution):
