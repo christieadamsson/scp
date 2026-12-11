@@ -14,6 +14,7 @@ def variable_neighborhood_descent(instance, initial_solution, neighborhoods=None
             local_search_remove_and_repair,
             local_search_add,
             local_search_swap_2_1,
+            local_search_swap_1_2,
         ]
 
     current = set(initial_solution)
