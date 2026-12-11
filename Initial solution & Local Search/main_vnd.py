@@ -37,6 +37,7 @@ def main():
         ("Swap 1-1", local_search_swap_1_1),
         ("Remove & repair", local_search_remove_and_repair),
         ("Swap 2-1", local_search_swap_2_1),
+        ("Swap 1-2", local_search_swap_1_2),
         ("VND", variable_neighborhood_descent),
     ]
 
