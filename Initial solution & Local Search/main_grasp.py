@@ -1,3 +1,4 @@
+import sys
 import time
 from pathlib import Path
 
@@ -14,6 +15,11 @@ def main():
     instances_dir = base_dir / "instances"
     
     instances = read_all(str(instances_dir))
+
+    # Optional: run only the instances given on the command line (e.g. python main_grasp.py A.1 B.2)
+    wanted = sys.argv[1:]
+    if wanted:
+        instances = [inst for inst in instances if inst.name in wanted]
 
     alpha = 0.10
     n_starts = 5
