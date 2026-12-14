@@ -1,0 +1,217 @@
+Instance 4.2 (m=200, n=1000)
+  Initial (Drop)  : Cost = 529, Time = 0.0000 s
+  Add then drop   : Cost = 522, Time = 0.1349 s
+  Swap 1-1        : Cost = 527, Time = 0.0346 s
+  Remove & repair : Cost = 527, Time = 0.0240 s
+Instance 4.3 (m=200, n=1000)
+  Initial (Drop)  : Cost = 537, Time = 0.0000 s
+  Add then drop   : Cost = 529, Time = 0.1241 s
+  Swap 1-1        : Cost = 534, Time = 0.0580 s
+  Remove & repair : Cost = 534, Time = 0.0427 s
+Instance 4.4 (m=200, n=1000)
+  Initial (Drop)  : Cost = 506, Time = 0.0000 s
+  Add then drop   : Cost = 499, Time = 0.1936 s
+  Swap 1-1        : Cost = 504, Time = 0.0301 s
+  Remove & repair : Cost = 504, Time = 0.0354 s
+Instance 4.5 (m=200, n=1000)
+  Initial (Drop)  : Cost = 518, Time = 0.0000 s
+  Add then drop   : Cost = 518, Time = 0.1173 s
+  Swap 1-1        : Cost = 518, Time = 0.0306 s
+  Remove & repair : Cost = 518, Time = 0.0198 s
+Instance 4.6 (m=200, n=1000)
+  Initial (Drop)  : Cost = 585, Time = 0.0000 s
+  Add then drop   : Cost = 576, Time = 0.1501 s
+  Swap 1-1        : Cost = 574, Time = 0.0446 s
+  Remove & repair : Cost = 577, Time = 0.0544 s
+Instance 4.7 (m=200, n=1000)
+  Initial (Drop)  : Cost = 449, Time = 0.0000 s
+  Add then drop   : Cost = 433, Time = 0.2155 s
+  Swap 1-1        : Cost = 444, Time = 0.0302 s
+  Remove & repair : Cost = 444, Time = 0.0214 s
+Instance 4.8 (m=200, n=1000)
+  Initial (Drop)  : Cost = 518, Time = 0.0000 s
+  Add then drop   : Cost = 498, Time = 0.2199 s
+  Swap 1-1        : Cost = 508, Time = 0.0256 s
+  Remove & repair : Cost = 508, Time = 0.0334 s
+Instance 4.9 (m=200, n=1000)
+  Initial (Drop)  : Cost = 672, Time = 0.0000 s
+  Add then drop   : Cost = 662, Time = 0.3170 s
+  Swap 1-1        : Cost = 670, Time = 0.0391 s
+  Remove & repair : Cost = 670, Time = 0.0459 s
+Instance 5.1 (m=200, n=2000)
+  Initial (Drop)  : Cost = 269, Time = 0.0000 s
+  Add then drop   : Cost = 263, Time = 0.5317 s
+  Swap 1-1        : Cost = 269, Time = 0.0264 s
+  Remove & repair : Cost = 269, Time = 0.0330 s
+Instance 5.2 (m=200, n=2000)
+  Initial (Drop)  : Cost = 325, Time = 0.0000 s
+  Add then drop   : Cost = 313, Time = 0.3874 s
+  Swap 1-1        : Cost = 322, Time = 0.0572 s
+  Remove & repair : Cost = 322, Time = 0.0668 s
+Instance 5.3 (m=200, n=2000)
+  Initial (Drop)  : Cost = 232, Time = 0.0000 s
+  Add then drop   : Cost = 229, Time = 0.2726 s
+  Swap 1-1        : Cost = 232, Time = 0.0250 s
+  Remove & repair : Cost = 232, Time = 0.0310 s
+Instance 5.4 (m=200, n=2000)
+  Initial (Drop)  : Cost = 251, Time = 0.0000 s
+  Add then drop   : Cost = 247, Time = 0.3257 s
+  Swap 1-1        : Cost = 248, Time = 0.0432 s
+  Remove & repair : Cost = 244, Time = 0.0629 s
+Instance 5.5 (m=200, n=2000)
+  Initial (Drop)  : Cost = 215, Time = 0.0000 s
+  Add then drop   : Cost = 212, Time = 0.3661 s
+  Swap 1-1        : Cost = 212, Time = 0.0492 s
+  Remove & repair : Cost = 212, Time = 0.0760 s
+Instance 5.6 (m=200, n=2000)
+  Initial (Drop)  : Cost = 225, Time = 0.0000 s
+  Add then drop   : Cost = 216, Time = 0.4565 s
+  Swap 1-1        : Cost = 223, Time = 0.0359 s
+  Remove & repair : Cost = 223, Time = 0.0390 s
+Instance 5.7 (m=200, n=2000)
+  Initial (Drop)  : Cost = 301, Time = 0.0000 s
+  Add then drop   : Cost = 299, Time = 0.2354 s
+  Swap 1-1        : Cost = 298, Time = 0.0397 s
+  Remove & repair : Cost = 298, Time = 0.0334 s
+Instance 5.8 (m=200, n=2000)
+  Initial (Drop)  : Cost = 305, Time = 0.0000 s
+  Add then drop   : Cost = 299, Time = 0.4784 s
+  Swap 1-1        : Cost = 305, Time = 0.0389 s
+  Remove & repair : Cost = 305, Time = 0.0322 s
+Instance 5.9 (m=200, n=2000)
+  Initial (Drop)  : Cost = 291, Time = 0.0000 s
+  Add then drop   : Cost = 280, Time = 0.5109 s
+  Swap 1-1        : Cost = 291, Time = 0.0308 s
+  Remove & repair : Cost = 291, Time = 0.0318 s
+Instance 6.1 (m=200, n=1000)
+  Initial (Drop)  : Cost = 151, Time = 0.0000 s
+  Add then drop   : Cost = 144, Time = 0.1269 s
+  Swap 1-1        : Cost = 147, Time = 0.0086 s
+  Remove & repair : Cost = 144, Time = 0.0472 s
+Instance 6.2 (m=200, n=1000)
+  Initial (Drop)  : Cost = 156, Time = 0.0000 s
+  Add then drop   : Cost = 151, Time = 0.1361 s
+  Swap 1-1        : Cost = 156, Time = 0.0062 s
+  Remove & repair : Cost = 154, Time = 0.0242 s
+Instance 6.3 (m=200, n=1000)
+  Initial (Drop)  : Cost = 149, Time = 0.0000 s
+  Add then drop   : Cost = 149, Time = 0.1098 s
+  Swap 1-1        : Cost = 149, Time = 0.0053 s
+  Remove & repair : Cost = 149, Time = 0.0202 s
+Instance 6.4 (m=200, n=1000)
+  Initial (Drop)  : Cost = 140, Time = 0.0000 s
+  Add then drop   : Cost = 139, Time = 0.1629 s
+  Swap 1-1        : Cost = 140, Time = 0.0066 s
+  Remove & repair : Cost = 140, Time = 0.0170 s
+Instance 6.5 (m=200, n=1000)
+  Initial (Drop)  : Cost = 183, Time = 0.0000 s
+  Add then drop   : Cost = 165, Time = 0.2106 s
+  Swap 1-1        : Cost = 176, Time = 0.0171 s
+  Remove & repair : Cost = 178, Time = 0.0483 s
+Instance A.1 (m=300, n=3000)
+  Initial (Drop)  : Cost = 261, Time = 0.0000 s
+  Add then drop   : Cost = 259, Time = 0.6261 s
+  Swap 1-1        : Cost = 260, Time = 0.0564 s
+  Remove & repair : Cost = 260, Time = 0.1543 s
+Instance A.2 (m=300, n=3000)
+  Initial (Drop)  : Cost = 272, Time = 0.0000 s
+  Add then drop   : Cost = 263, Time = 0.9004 s
+  Swap 1-1        : Cost = 272, Time = 0.0450 s
+  Remove & repair : Cost = 269, Time = 0.1248 s
+Instance A.3 (m=300, n=3000)
+  Initial (Drop)  : Cost = 250, Time = 0.0000 s
+  Add then drop   : Cost = 238, Time = 0.9562 s
+  Swap 1-1        : Cost = 246, Time = 0.1353 s
+  Remove & repair : Cost = 246, Time = 0.1763 s
+Instance A.4 (m=300, n=3000)
+  Initial (Drop)  : Cost = 241, Time = 0.0000 s
+  Add then drop   : Cost = 239, Time = 0.6167 s
+  Swap 1-1        : Cost = 241, Time = 0.0446 s
+  Remove & repair : Cost = 239, Time = 0.1360 s
+Instance A.5 (m=300, n=3000)
+  Initial (Drop)  : Cost = 243, Time = 0.0000 s
+  Add then drop   : Cost = 238, Time = 0.5286 s
+  Swap 1-1        : Cost = 241, Time = 0.0769 s
+  Remove & repair : Cost = 241, Time = 0.1610 s
+Instance B.1 (m=300, n=3000)
+  Initial (Drop)  : Cost = 72, Time = 0.0000 s
+  Add then drop   : Cost = 72, Time = 0.2822 s
+  Swap 1-1        : Cost = 72, Time = 0.0113 s
+  Remove & repair : Cost = 71, Time = 0.1227 s
+Instance B.2 (m=300, n=3000)
+  Initial (Drop)  : Cost = 87, Time = 0.0000 s
+  Add then drop   : Cost = 82, Time = 0.5938 s
+  Swap 1-1        : Cost = 87, Time = 0.0144 s
+  Remove & repair : Cost = 87, Time = 0.0715 s
+Instance B.3 (m=300, n=3000)
+  Initial (Drop)  : Cost = 83, Time = 0.0000 s
+  Add then drop   : Cost = 82, Time = 0.3635 s
+  Swap 1-1        : Cost = 82, Time = 0.0168 s
+  Remove & repair : Cost = 82, Time = 0.1396 s
+Instance B.4 (m=300, n=3000)
+  Initial (Drop)  : Cost = 86, Time = 0.0000 s
+  Add then drop   : Cost = 85, Time = 0.4458 s
+  Swap 1-1        : Cost = 86, Time = 0.0136 s
+  Remove & repair : Cost = 83, Time = 0.0974 s
+Instance B.5 (m=300, n=3000)
+  Initial (Drop)  : Cost = 77, Time = 0.0000 s
+  Add then drop   : Cost = 74, Time = 0.5045 s
+  Swap 1-1        : Cost = 75, Time = 0.0257 s
+  Remove & repair : Cost = 73, Time = 0.1033 s
+Instance C.1 (m=400, n=4000)
+  Initial (Drop)  : Cost = 242, Time = 0.0000 s
+  Add then drop   : Cost = 239, Time = 1.1409 s
+  Swap 1-1        : Cost = 238, Time = 0.1355 s
+  Remove & repair : Cost = 238, Time = 0.3307 s
+Instance C.2 (m=400, n=4000)
+  Initial (Drop)  : Cost = 224, Time = 0.0000 s
+  Add then drop   : Cost = 223, Time = 0.7308 s
+  Swap 1-1        : Cost = 223, Time = 0.0901 s
+  Remove & repair : Cost = 223, Time = 0.1685 s
+Instance C.3 (m=400, n=4000)
+  Initial (Drop)  : Cost = 256, Time = 0.0000 s
+  Add then drop   : Cost = 248, Time = 1.0100 s
+  Swap 1-1        : Cost = 255, Time = 0.0809 s
+  Remove & repair : Cost = 254, Time = 0.3745 s
+Instance C.4 (m=400, n=4000)
+  Initial (Drop)  : Cost = 239, Time = 0.0000 s
+  Add then drop   : Cost = 232, Time = 1.3799 s
+  Swap 1-1        : Cost = 237, Time = 0.0914 s
+  Remove & repair : Cost = 235, Time = 0.3852 s
+Instance C.5 (m=400, n=4000)
+  Initial (Drop)  : Cost = 223, Time = 0.0000 s
+  Add then drop   : Cost = 219, Time = 1.2407 s
+  Swap 1-1        : Cost = 222, Time = 0.0992 s
+  Remove & repair : Cost = 219, Time = 0.3035 s
+Instance D.1 (m=400, n=4000)
+  Initial (Drop)  : Cost = 64, Time = 0.0000 s
+  Add then drop   : Cost = 64, Time = 0.4894 s
+  Swap 1-1        : Cost = 64, Time = 0.0162 s
+  Remove & repair : Cost = 62, Time = 0.1917 s
+Instance D.2 (m=400, n=4000)
+  Initial (Drop)  : Cost = 68, Time = 0.0000 s
+  Add then drop   : Cost = 68, Time = 0.5221 s
+  Swap 1-1        : Cost = 68, Time = 0.0153 s
+  Remove & repair : Cost = 68, Time = 0.1298 s
+Instance D.3 (m=400, n=4000)
+  Initial (Drop)  : Cost = 76, Time = 0.0000 s
+  Add then drop   : Cost = 74, Time = 1.0655 s
+  Swap 1-1        : Cost = 75, Time = 0.0295 s
+  Remove & repair : Cost = 74, Time = 0.3120 s
+Instance D.4 (m=400, n=4000)
+  Initial (Drop)  : Cost = 66, Time = 0.0000 s
+  Add then drop   : Cost = 64, Time = 0.9365 s
+  Swap 1-1        : Cost = 66, Time = 0.0155 s
+  Remove & repair : Cost = 65, Time = 0.2053 s
+Instance D.5 (m=400, n=4000)
+  Initial (Drop)  : Cost = 66, Time = 0.0000 s
+  Add then drop   : Cost = 64, Time = 0.7968 s
+  Swap 1-1        : Cost = 66, Time = 0.0164 s
+  Remove & repair : Cost = 66, Time = 0.1555 s
+Summary of all instances ---
+| Move | Mean Cost (x̄) | c.v. (Cost) | Mean Time (s) | c.v. (Time) |
+| :--- | ---: | ---: | ---: | ---: |
+| Initial (Drop) | 254.83 | 0.6340 | 0.0000 | 0.2349 |
+| Add then drop | 249.29 | 0.6381 | 0.4979 | 0.6843 |
+| Swap 1-1 | 252.93 | 0.6339 | 0.0408 | 0.7873 |
+| Remove & repair | 252.33 | 0.6373 | 0.1115 | 0.9137 |
