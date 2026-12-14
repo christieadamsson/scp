@@ -164,7 +164,6 @@ def _best_removal(
 
 
 def remove_redundant(model: Multicover, selected: set[int], time_limit: float = 0.005) -> set[int]:
-    """Exact redundancy removal adapted for minimum b_i-fold coverage."""
     inst = model.instance
     req = model.requirement
     sol = set(selected)
