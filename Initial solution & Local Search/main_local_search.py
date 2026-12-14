@@ -4,7 +4,6 @@ from pathlib import Path
 from main_1st_sol import *
 from local_search import *
 
-# For this we have now removed the swap2-1 move because of its high computation time. 
 
 def mean_and_cv(values: list[float]) -> tuple[float, float]:
     # returns average and coefficient of variance
