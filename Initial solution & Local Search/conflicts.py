@@ -8,8 +8,9 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 from typing import Optional
+
+from initial_sol import greedy_heuristics, remove_redundant as exact_scp_remove_redundant
 from scp_reader import Instance
-from initial_sol import greedy_heuristics, remove_redundant as standard_remove_redundant
 
 
 @dataclass(frozen=True)
@@ -35,14 +36,20 @@ def feasible_coverage(instance: Instance, selected: set[int]) -> bool:
     return all(any(j in selected for j in instance.covered_by[i]) for i in range(instance.m))
 
 
-def make_random_conflicts(instance: Instance, n_pairs: int, seed: int = 42) -> Conflicts:
+def make_random_conflicts(
+    instance: Instance,
+    n_pairs: int,
+    seed: int = 42,
+    witness_seed: Optional[int] = None,
+) -> Conflicts:
     if n_pairs < 0:
         raise ValueError("n_pairs must be >= 0")
-    witness = frozenset(standard_remove_redundant(greedy_heuristics(instance), instance))
+    witness_sets = exact_scp_remove_redundant(greedy_heuristics(instance), instance)
+    witness = frozenset(witness_sets)
     max_pairs = instance.n * (instance.n - 1) // 2 - len(witness) * (len(witness) - 1) // 2
     if n_pairs > max_pairs:
         raise ValueError(f"At most {max_pairs} conflict pairs can coexist with witness")
-    rng = random.Random(seed)
+    rng = random.Random(seed if witness_seed is None else seed)
     pairs: set[tuple[int, int]] = set()
     while len(pairs) < n_pairs:
         a, b = rng.sample(range(instance.n), 2)
@@ -66,17 +73,24 @@ def cost(model: Conflicts, selected: set[int]) -> int:
 
 
 def feasible(model: Conflicts, selected: set[int]) -> bool:
-    return (feasible_coverage(model.instance, selected) and
-            not any(a in selected and b in selected for a, b in model.pairs))
+    return (
+        feasible_coverage(model.instance, selected)
+        and not any(a in selected and b in selected for a, b in model.pairs)
+    )
 
 
-def repair(model: Conflicts, selected: set[int], rng: Optional[random.Random] = None,
-           rcl_size: int = 1, adj: Optional[list[set[int]]] = None) -> Optional[set[int]]:
-    """Greedy constrained repair; returns None on a blocked partial cover.
-    Important: greedy failure does not prove that the instance is infeasible.
+def repair(
+    model: Conflicts,
+    selected: set[int],
+    rng: Optional[random.Random] = None,
+    alpha: float = 0.0,
+    adj: Optional[list[set[int]]] = None,
+) -> Optional[set[int]]:
+    """Greedy constrained repair with value-based RCL (alpha in [0.0, 1.0]).
+    Returns None on a blocked partial cover; greedy failure does not prove infeasibility.
     """
-    if rcl_size < 1:
-        raise ValueError("rcl_size must be >= 1")
+    if not (0.0 <= alpha <= 1.0):
+        raise ValueError("alpha must be between 0.0 and 1.0")
     inst = model.instance
     adj = adj if adj is not None else neighbors(model)
     sol = set(selected)
@@ -97,49 +111,47 @@ def repair(model: Conflicts, selected: set[int], rng: Optional[random.Random] = 
         if not scored:
             return None
         scored.sort()
-        size = min(rcl_size, len(scored))
-        j = scored[0][2] if rng is None or size == 1 else rng.choice(scored[:size])[2]
+        if rng is None or alpha == 0.0 or len(scored) == 1:
+            j = scored[0][2]
+        else:
+            s_min = scored[0][0]
+            s_max = scored[-1][0]
+            limit = s_min + alpha * (s_max - s_min)
+            rcl = [cand[2] for cand in scored if cand[0] <= limit]
+            j = rng.choice(rcl if rcl else [scored[0][2]])
         sol.add(j)
         uncovered.difference_update(inst.covers[j])
     return sol
 
 
-def remove_redundant(model: Conflicts, selected: set[int]) -> set[int]:
-    inst = model.instance
-    sol = set(selected)
-    cv = [0] * inst.m
-    for j in sol:
-        for i in inst.covers[j]:
-            cv[i] += 1
-    for j in sorted(sol, key=lambda x: (-inst.cost[x], x)):
-        if all(cv[i] >= 2 for i in inst.covers[j]):
-            sol.remove(j)
-            for i in inst.covers[j]:
-                cv[i] -= 1
-    return sol
+def remove_redundant(model: Conflicts, selected: set[int], time_limit: float = 0.005) -> set[int]:
+    return exact_scp_remove_redundant(set(selected), model.instance, time_limit=time_limit)
 
 
-def local_improve(model: Conflicts, initial: set[int], rng: random.Random,
-                  max_passes: int = 4, adj: Optional[list[set[int]]] = None) -> set[int]:
+def local_improve(
+    model: Conflicts,
+    initial: set[int],
+    rng: random.Random,
+    max_passes: int = 4,
+    adj: Optional[list[set[int]]] = None,
+) -> set[int]:
     adj = adj if adj is not None else neighbors(model)
     current = remove_redundant(model, initial)
     for _ in range(max_passes):
         improved = False
-        # One-add-then-drop, only if compatible with selected sets.
         additions = [j for j in range(model.instance.n) if j not in current and not adj[j] & current]
         rng.shuffle(additions)
-        for j in additions[:100]:  # sample at most 100 candidates for large OR-Library instances
+        for j in additions[:100]:
             candidate = remove_redundant(model, current | {j})
             if cost(model, candidate) < cost(model, current):
                 current, improved = candidate, True
                 break
         if improved:
             continue
-        # Remove-and-repair, skipping failed repairs.
         drops = sorted(current)
         rng.shuffle(drops)
         for j in drops[:50]:
-            candidate = repair(model, current - {j}, adj=adj)
+            candidate = repair(model, current - {j}, alpha=0.0, adj=adj)
             if candidate is None:
                 continue
             candidate = remove_redundant(model, candidate)
@@ -151,17 +163,21 @@ def local_improve(model: Conflicts, initial: set[int], rng: random.Random,
     return current
 
 
-def solve_grasp(model: Conflicts, starts: int = 5, rcl_size: int = 3,
-                seed: int = 42) -> set[int]:
+def solve_grasp(
+    model: Conflicts,
+    starts: int = 3,
+    alpha: float = 0.10,
+    seed: int = 42,
+) -> set[int]:
     if starts < 1:
         raise ValueError("starts must be >= 1")
     rng = random.Random(seed)
     adj = neighbors(model)
-    best = set(model.witness)
+    best = remove_redundant(model, set(model.witness))
     for _ in range(starts):
-        initial = repair(model, set(), rng, rcl_size, adj)
+        initial = repair(model, set(), rng, alpha=alpha, adj=adj)
         if initial is None:
-            continue  # Some randomized greedy paths hit a dead end.
+            continue
         candidate = local_improve(model, initial, rng, adj=adj)
         if cost(model, candidate) < cost(model, best):
             best = candidate
@@ -169,8 +185,13 @@ def solve_grasp(model: Conflicts, starts: int = 5, rcl_size: int = 3,
     return best
 
 
-def solve_vns(model: Conflicts, k_max: int = 4, max_iters: int = 8,
-              seed: int = 42) -> set[int]:
+def solve_vns(
+    model: Conflicts,
+    k_max: int = 5,
+    max_iters: int = 6,
+    alpha: float = 0.10,
+    seed: int = 42,
+) -> set[int]:
     if k_max < 1 or max_iters < 1:
         raise ValueError("k_max and max_iters must be positive")
     rng = random.Random(seed)
@@ -181,9 +202,8 @@ def solve_vns(model: Conflicts, k_max: int = 4, max_iters: int = 8,
         while k <= k_max:
             if not best:
                 break
-            # Remove k selected sets, then rebuild a compatible full cover.
             dropped = set(rng.sample(sorted(best), min(k, len(best))))
-            shaken = repair(model, best - dropped, rng, rcl_size=3, adj=adj)
+            shaken = repair(model, best - dropped, rng, alpha=alpha, adj=adj)
             if shaken is None:
                 k += 1
                 continue
