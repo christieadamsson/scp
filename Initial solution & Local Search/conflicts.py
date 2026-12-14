@@ -165,7 +165,7 @@ def local_improve(
 
 def solve_grasp(
     model: Conflicts,
-    starts: int = 3,
+    starts: int = 5,
     alpha: float = 0.10,
     seed: int = 42,
 ) -> set[int]:
