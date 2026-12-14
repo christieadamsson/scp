@@ -68,11 +68,11 @@ def neighbors(model: Conflicts) -> list[set[int]]:
     return adj
 
 
-def cost(model: Conflicts, selected: set[int]) -> int:
+def total_cost(model: Conflicts, selected: set[int]) -> int:
     return sum(model.instance.cost[j] for j in selected)
 
 
-def feasible(model: Conflicts, selected: set[int]) -> bool:
+def is_feasible(model: Conflicts, selected: set[int]) -> bool:
     return (
         feasible_coverage(model.instance, selected)
         and not any(a in selected and b in selected for a, b in model.pairs)
@@ -143,7 +143,7 @@ def local_improve(
         rng.shuffle(additions)
         for j in additions[:100]:
             candidate = remove_redundant(model, current | {j})
-            if cost(model, candidate) < cost(model, current):
+            if total_cost(model, candidate) < total_cost(model, current):
                 current, improved = candidate, True
                 break
         if improved:
@@ -155,7 +155,7 @@ def local_improve(
             if candidate is None:
                 continue
             candidate = remove_redundant(model, candidate)
-            if cost(model, candidate) < cost(model, current):
+            if total_cost(model, candidate) < total_cost(model, current):
                 current, improved = candidate, True
                 break
         if not improved:
@@ -179,13 +179,13 @@ def solve_grasp(
         if initial is None:
             continue
         candidate = local_improve(model, initial, rng, adj=adj)
-        if cost(model, candidate) < cost(model, best):
+        if total_cost(model, candidate) < total_cost(model, best):
             best = candidate
-    assert feasible(model, best)
+    assert is_feasible(model, best)
     return best
 
 
-def solve_vns(
+def variable_neighborhood_search(
     model: Conflicts,
     k_max: int = 5,
     max_iters: int = 6,
@@ -208,9 +208,9 @@ def solve_vns(
                 k += 1
                 continue
             candidate = local_improve(model, shaken, rng, adj=adj)
-            if cost(model, candidate) < cost(model, best):
+            if total_cost(model, candidate) < total_cost(model, best):
                 best, k = candidate, 1
             else:
                 k += 1
-    assert feasible(model, best)
+    assert is_feasible(model, best)
     return best

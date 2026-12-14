@@ -36,7 +36,7 @@ def make_uniform(instance: Instance, b: int = 2) -> Multicover:
     return Multicover(instance, (b,) * instance.m)
 
 
-def cost(model: Multicover, selected: set[int]) -> int:
+def total_cost(model: Multicover, selected: set[int]) -> int:
     return sum(model.instance.cost[j] for j in selected)
 
 
@@ -48,7 +48,7 @@ def counts(model: Multicover, selected: set[int]) -> list[int]:
     return result
 
 
-def feasible(model: Multicover, selected: set[int]) -> bool:
+def is_feasible(model: Multicover, selected: set[int]) -> bool:
     inst = model.instance
     if any(not isinstance(j, int) or not 0 <= j < inst.n for j in selected):
         return False
@@ -202,7 +202,7 @@ def local_improve(
         rng.shuffle(additions)
         for j in additions[:100]:
             candidate = remove_redundant(model, current | {j})
-            if cost(model, candidate) < cost(model, current):
+            if total_cost(model, candidate) < total_cost(model, current):
                 current, improved = candidate, True
                 break
         if improved:
@@ -211,7 +211,7 @@ def local_improve(
         rng.shuffle(removals)
         for j in removals[:50]:
             candidate = remove_redundant(model, repair(model, current - {j}, alpha=0.0))
-            if cost(model, candidate) < cost(model, current):
+            if total_cost(model, candidate) < total_cost(model, current):
                 current, improved = candidate, True
                 break
         if not improved:
@@ -232,13 +232,13 @@ def solve_grasp(
     for _ in range(starts):
         initial = remove_redundant(model, repair(model, set(), rng, alpha=alpha))
         candidate = local_improve(model, initial, rng)
-        if best is None or cost(model, candidate) < cost(model, best):
+        if best is None or total_cost(model, candidate) < total_cost(model, best):
             best = candidate
-    assert best is not None and feasible(model, best)
+    assert best is not None and is_feasible(model, best)
     return best
 
 
-def solve_vns(
+def variable_neighborhood_search(
     model: Multicover,
     k_max: int = 5,
     max_iters: int = 6,
@@ -257,10 +257,10 @@ def solve_vns(
             removed = set(rng.sample(sorted(current), min(k, len(current))))
             shaken = remove_redundant(model, repair(model, current - removed, rng, alpha=alpha))
             candidate = local_improve(model, shaken, rng)
-            if cost(model, candidate) < cost(model, current):
+            if total_cost(model, candidate) < total_cost(model, current):
                 current = candidate
                 k = 1
             else:
                 k += 1
-    assert feasible(model, current)
+    assert is_feasible(model, current)
     return current

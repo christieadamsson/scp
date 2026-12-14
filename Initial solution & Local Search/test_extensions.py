@@ -15,11 +15,11 @@ def small_instance():
 class ExtensionTests(unittest.TestCase):
     def test_multi_feasible(self):
         model = multicover.make_uniform(small_instance(), 2)
-        self.assertFalse(multicover.feasible(model, {3}))
-        self.assertTrue(multicover.feasible(model, {0, 1, 2}))
-        for solve in (multicover.solve_grasp, multicover.solve_vns):
+        self.assertFalse(multicover.is_feasible(model, {3}))
+        self.assertTrue(multicover.is_feasible(model, {0, 1, 2}))
+        for solve in (multicover.solve_grasp, multicover.variable_neighborhood_search):
             sol = solve(model)
-            self.assertTrue(multicover.feasible(model, sol))
+            self.assertTrue(multicover.is_feasible(model, sol))
 
     def test_multi_impossible(self):
         inst = small_instance()
@@ -29,12 +29,12 @@ class ExtensionTests(unittest.TestCase):
     def test_conflicts(self):
         inst = small_instance()
         model = conflicts.make_random_conflicts(inst, 4, seed=7)
-        self.assertTrue(conflicts.feasible(model, set(model.witness)))
+        self.assertTrue(conflicts.is_feasible(model, set(model.witness)))
         pair = next(iter(model.pairs))
-        self.assertFalse(conflicts.feasible(model, set(model.witness) | set(pair)))
-        for solve in (conflicts.solve_grasp, conflicts.solve_vns):
+        self.assertFalse(conflicts.is_feasible(model, set(model.witness) | set(pair)))
+        for solve in (conflicts.solve_grasp, conflicts.variable_neighborhood_search):
             sol = solve(model)
-            self.assertTrue(conflicts.feasible(model, sol))
+            self.assertTrue(conflicts.is_feasible(model, sol))
 
     def test_conflict_impossible_count(self):
         with self.assertRaises(ValueError):

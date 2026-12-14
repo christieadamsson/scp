@@ -1,48 +1,81 @@
-# SCP Problem Extensions: A Multicover and B Conflicts
+# SCP Problem Extensions — Multicover and Conflicts
 
-These four code files are **additions** to the team's standard SCP repository, not replacements.
-Keep the team's `scp_reader.py` and `initial_sol.py` unchanged.
+Two extensions of the standard Set Covering Problem (SCP) were implemented to investigate how additional constraints affect solution cost and computational performance.
 
-Files to copy into the same folder as the team's existing `.py` modules:
-- `multicover.py`
-- `conflicts.py`
-- `main_extensions.py`
-- `test_extensions.py` (optional regression tests)
+The implementation is contained in `multicover.py` and `conflicts.py`, with `main_extensions.py` used to run the experiments and `test_extensions.py` for basic validation.
 
-Requirements: Python 3.10+ and standard library only.
+## 1. Multicover
 
-## Run (from repository root)
+In the standard SCP, each element must be covered at least once. Multicover requires a minimum number of coverings for each element.
+
+The objective remains to minimize the total cost of the selected subsets.
+
+**Coverage constraint:**
+
+Σⱼ aᵢⱼ × xⱼ ≥ bᵢ
+
+Here, bᵢ represents the minimum coverage requirement for element i.
+
+The construction, feasibility checking, redundancy removal and repair procedures were adapted to preserve this requirement.
+
+## 2. Conflicts
+
+This extension introduces incompatible pairs of subsets that cannot be selected simultaneously.
+
+**Conflict constraint:**
+
+xⱼ + xₖ ≤ 1
+
+Synthetic conflict pairs are generated using a fixed seed. A known feasible solution is protected from internal conflicts to ensure that the generated instance remains feasible.
+
+The construction, feasibility checking, repair and local search procedures account for these incompatibilities.
+
+## 3. Algorithms
+
+Both extensions use adapted GRASP and VNS implementations.
+
+GRASP generates randomized solutions through a restricted candidate list and improves them using local search.
+
+VNS applies perturbations, repairs the resulting solution and performs local improvement to search for better solutions.
+
+The extensions use Add-then-Drop and Remove-and-Repair operations with sampled candidate neighborhoods. They do not include all four neighborhood moves from the original VND implementation.
+
+## 4. Running the Experiments
+
+From the `Initial solution & Local Search` directory:
+
+**Multicover:**
 
 ```powershell
-python main_extensions.py --instance instances/scp42.txt --extension both
-python main_extensions.py --instance instances/scp42.txt --extension multicover --coverage 2
-python main_extensions.py --instance instances/scp42.txt --extension conflicts --conflict-pairs 100 --seed 42
+python main_extensions.py --instance "../instances/scp42.txt" --extension multicover --coverage 2
+```
+
+**Conflicts:**
+
+```powershell
+python main_extensions.py --instance "../instances/scp42.txt" --extension conflicts --conflict-pairs 100 --conflict-seed 42
+```
+
+**Multiple random seeds and CSV output:**
+
+```powershell
+python main_extensions.py --instance "../instances/scp42.txt" --extension both --seeds 42 123 2026 --output-csv extensions_results.csv
+```
+
+**Validation tests:**
+
+```powershell
 python test_extensions.py
 ```
 
-Note: Depending on your installation, replace `python` with `py`.
+## 5. Experimental Evaluation
 
-## Definitions
+The extensions were initially evaluated on instances 4.2, 4.3 and 5.1, the same pilot instances used in our intermediate presentation.
 
-**A Multicover:** minimize sum(c_j*x_j), subject to sum(a_ij*x_j) >= b_i for each element. The example uses b_i=2 for every element; feasible only if each element has at least b_i candidate covering subsets.
+Multicover was tested with coverage requirements of 1, 2 and 3. Conflicts was tested with 0, 100, 500 and 1,000 incompatible pairs.
 
-**B Conflicts:** minimize sum(c_j*x_j), subject to standard coverage and x_j+x_k<=1 for every incompatible pair (j,k). Synthetic pairs are sampled with seed 42. A known feasible standard-SCP cover is protected from internal conflicts to guarantee the extended instance has at least one feasible solution. Report this deliberate generation choice as an experimental assumption; it may make conflict scenarios easier than arbitrary conflict sets.
+The main performance indicators are solution cost, feasibility, selected subsets and execution time.
 
-## Adaptations
+These initial experiments show that Multicover substantially increases solution costs, whereas the tested conflict configurations generally have a smaller effect.
 
-- Feasibility: check each coverage threshold, or all conflicts.
-- Construction: use cost/newly-met-coverage ratio, or choose only subsets compatible with current selection.
-- Repair: restore missing coverage with the extended constraints; under conflicts, repair can fail because greedy choices may block all remaining coverage. `None` means failed greedy path, *not* proof of instance infeasibility.
-- Local improvement: randomized add-then-drop and remove-and-repair, using extension-safe redundancy removal. For practical runtime, sample at most 100 add candidates and 50 remove candidates per pass; this is a sampled first-improvement search, not an exhaustive exploration of every neighbor.
-- VNS shaking: remove k selected sets, reconstruct a complete solution, and apply local improvement; reset k after improvement.
-- GRASP: multiple randomized restricted-candidate-list constructions followed by local improvement. Under conflicts, valid starts that fail are skipped and the preserved feasible witness is used as fallback.
-
-These are **extension-specific, simplified implementations** of GRASP/VNS. They do not reuse every move of the original VND (`swap_1_1` / `swap_2_1`). This limitation should be disclosed when comparing performance against the standard algorithm. For strict apples-to-apples experimental comparison, port those moves too or make the same neighborhood selection in both implementations.
-
-## Suggested experiments
-
-- Compare both metaheuristics on at least 3 instances with several seeds, report mean cost, best cost, mean CPU time, and feasibility rate.
-- A: b=1 as a consistency check, b=2 and optionally b=3 (when feasible). Higher b should not reduce the true optimum, but heuristic outputs are not necessarily monotone.
-- B: pair counts e.g. 0, 50, 100, 250; fix seed and report the graph-generation rule. Compare costs only for the same exact graph (same instance + seed + pair count).
-- Do not use best-known *standard SCP* costs as optimal benchmarks for these extensions; they are different optimization problems.
-- Report CPU, seed, machine, iteration budgets and the possibility that a randomized construction can fail on a feasible conflicts instance.
+The results are preliminary because each initial scenario was evaluated once. Additional repetitions are necessary for statistically reliable comparisons.

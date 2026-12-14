@@ -46,7 +46,7 @@ def main() -> None:
                 ("GRASP", lambda s=seed: multicover.solve_grasp(model, starts=args.starts, alpha=args.alpha, seed=s)),
                 (
                     "VNS",
-                    lambda s=seed: multicover.solve_vns(
+                    lambda s=seed: multicover.variable_neighborhood_search(
                         model, k_max=args.k_max, max_iters=args.iterations, alpha=args.alpha, seed=s
                     ),
                 ),
@@ -55,8 +55,8 @@ def main() -> None:
                 t0 = time.perf_counter()
                 sol = func()
                 elapsed = time.perf_counter() - t0
-                is_feas = multicover.feasible(model, sol)
-                sol_cost = multicover.cost(model, sol)
+                is_feas = multicover.is_feasible(model, sol)
+                sol_cost = multicover.total_cost(model, sol)
                 print(
                     f"  seed={seed:<4} {name:<6} cost={sol_cost:>6} feasible={is_feas} "
                     f"sets={len(sol):>4} seconds={elapsed:.3f}"
@@ -87,7 +87,7 @@ def main() -> None:
                 ("GRASP", lambda s=seed: conflicts.solve_grasp(model, starts=args.starts, alpha=args.alpha, seed=s)),
                 (
                     "VNS",
-                    lambda s=seed: conflicts.solve_vns(
+                    lambda s=seed: conflicts.variable_neighborhood_search(
                         model, k_max=args.k_max, max_iters=args.iterations, alpha=args.alpha, seed=s
                     ),
                 ),
@@ -96,8 +96,8 @@ def main() -> None:
                 t0 = time.perf_counter()
                 sol = func()
                 elapsed = time.perf_counter() - t0
-                is_feas = conflicts.feasible(model, sol)
-                sol_cost = conflicts.cost(model, sol)
+                is_feas = conflicts.is_feasible(model, sol)
+                sol_cost = conflicts.total_cost(model, sol)
                 print(
                     f"  seed={seed:<4} {name:<6} cost={sol_cost:>6} feasible={is_feas} "
                     f"sets={len(sol):>4} seconds={elapsed:.3f}"
