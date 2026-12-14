@@ -1,0 +1,12 @@
+﻿  Start 1/5: GRASP start=728 -> after VNS=82
+  Start 2/5: GRASP start=753 -> after VNS=82
+  Start 3/5: GRASP start=744 -> after VNS=79
+  Start 4/5: GRASP start=900 -> after VNS=83
+  Start 5/5: GRASP start=866 -> after VNS=81
+B.4 (alpha=0.1): Best Cost=79 | Feasible=True | Time=3193.35s
+  Start 1/5: GRASP start=1065 -> after VNS=235
+  Start 2/5: GRASP start=1347 -> after VNS=238
+  Start 3/5: GRASP start=1281 -> after VNS=236
+  Start 4/5: GRASP start=1040 -> after VNS=242
+  Start 5/5: GRASP start=1230 -> after VNS=240
+A.3 (alpha=0.1): Best Cost=235 | Feasible=True | Time=4033.21s
