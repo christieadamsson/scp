@@ -1,4 +1,4 @@
-# Temporary test (not for the repo): GRASP+VNS with different alpha values on the pilot
+# Test of the GRASP alpha parameter: GRASP+VNS with different alpha values on the pilot
 # instances, with the same settings as the 42-instance run (5 starts, k_max = 5, 6 iterations, seed 42).
 import sys
 import time
