@@ -38,7 +38,7 @@ GRASP generates randomized solutions through a restricted candidate list and imp
 
 VNS applies perturbations, repairs the resulting solution and performs local improvement to search for better solutions.
 
-The extensions use Add-then-Drop and Remove-and-Repair operations with sampled candidate neighborhoods. They do not include all four neighborhood moves from the original VND implementation.
+The extensions use Add-then-Drop and Remove-and-Repair operations with sampled candidate neighborhoods. They do not include all five neighborhood moves from the original VND implementation.
 
 ## 4. Running the Experiments
 
