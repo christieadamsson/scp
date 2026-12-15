@@ -140,7 +140,7 @@ cd "Initial solution & Local Search"
 **Greedy construction:**
 
 ```bash
-python main_local_search.py
+python main_1st_sol.py
 ```
 **Local search (compare moves):**
 
