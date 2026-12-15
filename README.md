@@ -83,7 +83,7 @@ Both extensions preserve the original cost-minimization objective and use adapte
 
 The extended methods use a smaller set of sampled neighbourhood operations than the standard SCP implementation.
 
-Further implementation details are provided in `Initial solution & Local Search/README_EXTENSIONS.md`.
+Further implementation details are provided in `Algorithm/README_EXTENSIONS.md`.
 
 ## 4. Project Structure
 
