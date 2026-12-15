@@ -21,7 +21,7 @@ def shake(solution, instance, k):
         num_add = min(k, len(available))
         sol.update(random.sample(available, num_add))
 
-    # 3. Rapair uncovered elements if needed and removes redunandcy
+    # 3. Repairs uncovered elements if needed and removes redunandcy
     repaired = repair_uncovered(sol, instance)
     return set(remove_redundant(repaired, instance))
 

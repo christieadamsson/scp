@@ -2,7 +2,7 @@
 
 Operations Management group project developed at the Faculty of Engineering of the University of Porto (FEUP).
 
-The project investigates the Set Covering Problem using constructive heuristics, local search and metaheuristics. The algorithms were implemented in Python and evaluated using OR-Library benchmark instances.
+The project investigates the Set Covering Problem using constructive heuristics, local search thorugh VND and imporvement through VNS and GRASP. The algorithms were implemented in Python and evaluated using OR-Library benchmark instances.
 
 ## 1. Problem Definition
 
@@ -26,30 +26,30 @@ The solution was developed progressively, starting from a constructive heuristic
 
 ### Greedy Construction
 
-An initial feasible solution is constructed by repeatedly selecting the subset with the lowest cost per newly covered element.
+An initial feasible solution is constructed by repeatedly selecting the subset with the lowest cost per newly covered element until all elemets are covered.
 
 When several subsets have the same score, a tie-breaking rule prioritizes subsets covering less frequently represented elements.
 
 ### Redundancy Removal
 
-After construction, unnecessary subsets are removed while preserving feasibility.
+After construction, unnecessary subsets are removed with a redundancy removal while preserving feasibility.
 
-Two approaches were implemented and compared:
+Two approaches were compared:
 
 - **Greedy removal:** checks subsets in decreasing order of cost and removes them when possible.
 - **Branch-and-bound removal:** explores combinations of redundant subsets to improve cost savings, subject to a computational time limit.
 
 ### Local Search
 
-Five neighbourhood operations were implemented to improve feasible solutions:
+Five neighbourhood structures were implemented to improve feasible solutions:
 
-- Add-then-Drop
+- Add
 - Swap 1–1
 - Swap 1–2
 - Swap 2–1
 - Remove-and-Repair
 
-The methods use a first-improvement strategy, accepting feasible moves that reduce the total cost.
+The methods use a first-improvement strategy, accepting the first feasible move that reduce the total cost.
 
 ### Variable Neighbourhood Descent (VND)
 
@@ -61,7 +61,7 @@ The neighbourhoods are explored sequentially. Whenever an improvement is found, 
 
 VNS extends VND by introducing random perturbations to escape local optima.
 
-The final shaking procedure removes randomly selected subsets, inserts new subsets, repairs the solution and applies VND. Only improving solutions are accepted.
+The final shaking procedure removes randomly selected subsets, inserts new random subsets, repairs the solution and applies VND. Only improving solutions are accepted.
 
 ### GRASP Multi-Start with VNS
 
@@ -137,7 +137,12 @@ Navigate to the source directory:
 cd "Initial solution & Local Search"
 ```
 
-**Greedy construction and local search:**
+**Greedy construction:**
+
+```bash
+python main_local_search.py
+```
+**Local search (compare moves):**
 
 ```bash
 python main_local_search.py
