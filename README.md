@@ -94,7 +94,7 @@ scp/
 ├── instances/
 │   └── OR-Library benchmark instances
 │
-├── Initial solution & Local Search/
+├── Algorithm/
 │   ├── scp_reader.py
 │   ├── initial_sol.py
 │   ├── moves.py
@@ -134,7 +134,7 @@ cd scp
 Navigate to the source directory:
 
 ```bash
-cd "Initial solution & Local Search"
+cd "Algorithm"
 ```
 
 **Greedy construction:**

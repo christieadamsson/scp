@@ -42,7 +42,7 @@ The extensions use Add-then-Drop and Remove-and-Repair operations with sampled c
 
 ## 4. Running the Experiments
 
-From the `Initial solution & Local Search` directory:
+From the `Algorithm` directory:
 
 **Multicover:**
 
