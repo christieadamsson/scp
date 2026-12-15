@@ -4,7 +4,6 @@ from vnd import *
 from vns import *
 from scp_reader import *
 
-
 def get_scored_candidates(selected, uncovered, instance):
     scored = []
     for subset_idx in range(instance.n):
@@ -25,10 +24,10 @@ def get_scored_candidates(selected, uncovered, instance):
 
 
 def grasp_construction(instance, alpha = 0.25, rng: random.Random | None = None):
-    # Minimeringsfall: lägre score(j) = bättre.
-    # RCL består av kandidater där score(j) <= s_min + alpha * (s_max - s_min).
+    # Minimizing: lower score(j) is better 
+    # Candidates where the score is within the limit belong to RCL: score(j) <= s_min + alpha * (s_max - s_min)
     if not (0.0 <= alpha <= 1.0):
-        raise ValueError("alpha måste ligga mellan 0.0 och 1.0.")
+        raise ValueError("Alpha needs to be a value between 0.0 och 1.0.")
 
     rng = rng or random
     selected = set()
@@ -48,24 +47,6 @@ def grasp_construction(instance, alpha = 0.25, rng: random.Random | None = None)
             uncovered.discard(elem)
 
     return set(remove_redundant(selected, instance))
-
-#Not needed but can be used to compare alpha with lower run time. 
-"""
-def multi_start_grasp_vnd(instance, n_starts, alpha: float = 0.25, seed: int = 42):
-    rng = random.Random(seed)
-    best_sol = set()
-    best_cost = float("inf")
-
-    for i in range(n_starts):
-        init_sol = grasp_construction(instance, alpha=alpha, rng=rng)
-        improved = set(variable_neighborhood_descent(instance, init_sol))
-        cost = total_cost(improved, instance)
-
-        if cost < best_cost:
-            best_sol, best_cost = improved, cost
-
-    return best_sol"""
-
 
 def multi_start_grasp_vns(instance, n_starts: int = 3, alpha: float = 0.25, vns_k_max: int = 5, vns_max_iters: int = 6, seed: int = 42):
     rng = random.Random(seed)
