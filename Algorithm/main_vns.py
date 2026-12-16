@@ -12,7 +12,7 @@ def main():
 
     
      # this is for when we want to look at a few instances 
-    test_files = ["scp42.txt"]
+    test_files = ["scpc4.txt"]
     instances = [read_instance(str(instances_dir / f)) for f in test_files]
     
     # Use this to go through all of the instances 
@@ -31,7 +31,7 @@ def main():
 
         print("VNS start")
         t0 = time.perf_counter()
-        vns_sol = variable_neighborhood_search(inst, init_sol, k_max=6, max_iters=2)
+        vns_sol = variable_neighborhood_search(inst, init_sol, k_max=6, max_iters=200)
         t_vns = time.perf_counter() - t0
         assert is_feasible(vns_sol, inst)
 

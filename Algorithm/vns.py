@@ -26,7 +26,7 @@ def shake(solution, instance, k):
     return set(remove_redundant(repaired, instance))
 
 
-def variable_neighborhood_search(instance, initial_solution, k_max: int = 6,max_iters: int = 2):
+def variable_neighborhood_search(instance, initial_solution, k_max: int = 6,max_iters: int = 200):
     # Simple VNS with VND as local search 
     current = set(variable_neighborhood_descent(instance, initial_solution))
     current_cost = total_cost(current, instance)
