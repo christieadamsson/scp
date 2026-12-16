@@ -27,6 +27,7 @@ def variable_neighborhood_descent(instance, initial_solution, neighborhoods=None
         candidate_cost = total_cost(candidate, instance)
 
         if candidate_cost < current_cost:
+            print("Improvement found:", current_cost, "->", candidate_cost)
             current = candidate
             current_cost = candidate_cost
             k = 0  # Improvement found --> restart from the first neighborhood

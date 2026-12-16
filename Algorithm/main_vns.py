@@ -12,7 +12,7 @@ def main():
 
     
      # this is for when we want to look at a few instances 
-    test_files = ["scp42.txt", "scp43.txt", "scp51.txt"]
+    test_files = ["scp42.txt"]
     instances = [read_instance(str(instances_dir / f)) for f in test_files]
     
     # Use this to go through all of the instances 
@@ -23,13 +23,15 @@ def main():
         init_sol = remove_redundant(greedy_sol, inst)
         init_cost = total_cost(init_sol, inst)
 
+        print("VND reference")
         t0 = time.perf_counter()
         vnd_sol = variable_neighborhood_descent(inst, init_sol)
         t_vnd = time.perf_counter() - t0
         assert is_feasible(vnd_sol, inst)
 
+        print("VNS start")
         t0 = time.perf_counter()
-        vns_sol = variable_neighborhood_search(inst, init_sol, k_max=6, max_iters=20)
+        vns_sol = variable_neighborhood_search(inst, init_sol, k_max=6, max_iters=2)
         t_vns = time.perf_counter() - t0
         assert is_feasible(vns_sol, inst)
 
