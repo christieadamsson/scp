@@ -31,7 +31,7 @@ def main():
 
         print("VNS start")
         t0 = time.perf_counter()
-        vns_sol = variable_neighborhood_search(inst, init_sol, k_max=6, max_iters=200)
+        vns_sol = variable_neighborhood_search(inst, init_sol, k_max=6, max_iters=100)
         t_vns = time.perf_counter() - t0
         assert is_feasible(vns_sol, inst)
 

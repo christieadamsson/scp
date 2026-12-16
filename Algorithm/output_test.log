@@ -1,0 +1,37 @@
+VND reference
+Improvement found: 529 -> 527
+Improvement found: 527 -> 522
+Improvement found: 522 -> 514
+VNS start
+Improvement found: 529 -> 527
+Improvement found: 527 -> 522
+Improvement found: 522 -> 514
+New iteration
+Shake
+Shake
+Improvement found: 587 -> 531
+Improvement found: 531 -> 516
+Improvement found: 516 -> 514
+Shake
+Improvement found: 596 -> 538
+Improvement found: 538 -> 533
+Shake
+Shake
+Improvement found: 528 -> 524
+Improvement found: 524 -> 514
+Shake
+Improvement found: 614 -> 554
+Improvement found: 554 -> 515
+Improvement found: 515 -> 514
+New iteration
+Shake
+Shake
+Shake
+Shake
+Improvement found: 681 -> 581
+Improvement found: 581 -> 514
+Shake
+Improvement found: 539 -> 536
+Improvement found: 536 -> 514
+Shake
+Instance 4.2: Initial=529 | VND=514 (1.90s) | VNS=514 (23.55s)
